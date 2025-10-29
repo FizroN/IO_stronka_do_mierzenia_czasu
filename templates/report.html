@@ -16,7 +16,7 @@
                     {% endfor %}
                 </select>
             </div>
-
+            
             <div class="form-group">
                 <label for="year_select">Rok:</label>
                 <select name="year" id="year_select" class="form-control" onchange="this.form.submit()">
@@ -29,7 +29,7 @@
                     {% endfor %}
                 </select>
             </div>
-
+            
             <div class="form-group">
                 <label for="month_select">Miesiąc:</label>
                 <select name="month" id="month_select" class="form-control" onchange="this.form.submit()">
@@ -52,7 +52,7 @@
     </div>
 
     <hr>
-
+    
     <h3>Szczegółowe wpisy ({{ selected_year }}-{{ '%02d'|format(selected_month) }})</h3>
     <table>
         <thead>
@@ -88,7 +88,7 @@
     <script>
         const ctx = document.getElementById('monthlyChart').getContext('2d');
         const chartData = {{ chart_data|tojson }};
-
+        
         new Chart(ctx, {
             type: 'bar',
             data: chartData,

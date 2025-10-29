@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 
 # NOWE IMPORTY
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import func  # Potrzebne do zliczania
+from sqlalchemy import func # Potrzebne do zliczania
 
 # --- Definicje szablonów (z naszej wersji z Chart.js) ---
 # Pliki HTML, które stworzyliśmy, są poprawne dla tej logiki.
@@ -61,7 +61,7 @@ LAYOUT_HTML = """
                 <a href="{{ url_for('login') }}" style="float: right;">Zaloguj</a>
             {% endif %}
         </nav>
-
+        
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}
@@ -101,25 +101,25 @@ DASHBOARD_HTML = """
 {% extends "layout.html" %}
 {% block content %}
     <h2>Zaraportuj czas pracy</h2>
-
+    
     <form action="{{ url_for('add_time_entry') }}" method="POST">
         <div class="form-group">
             <label for="date">Data:</label>
             <input type="date" id="date" name="date" required value="{{ today_date }}">
         </div>
-
+        
         <div class="form-group">
             <label for="start_time">Godzina rozpoczęcia:</label>
             <input type="time" id="start_time" name="start_time" required>
         </div>
-
+        
         <div class="form-group">
             <label for="end_time">Godzina zakończenia:</label>
             <input type="time" id="end_time" name="end_time" required>
         </div>
-
+        
         <hr>
-
+        
         <div class="form-group">
             <label for="project_select">Wybierz istniejący projekt:</label>
             <select name="project_select" id="project_select">
@@ -130,12 +130,12 @@ DASHBOARD_HTML = """
                 {% endfor %}
             </select>
         </div>
-
+        
         <div class="form-group">
             <label for="project_new">...lub dodaj nowy projekt:</label>
             <input type="text" id="project_new" name="project_new" placeholder="Np. Nowy Projekt Klienta X">
         </div>
-
+        
         <button type="submit" class="btn">Zapisz wpis czasu</button>
     </form>
 {% endblock %}
@@ -160,7 +160,7 @@ REPORT_HTML = """
                     {% endfor %}
                 </select>
             </div>
-
+            
             <div class="form-group">
                 <label for="year_select">Rok:</label>
                 <select name="year" id="year_select" class="form-control" onchange="this.form.submit()">
@@ -173,7 +173,7 @@ REPORT_HTML = """
                     {% endfor %}
                 </select>
             </div>
-
+            
             <div class="form-group">
                 <label for="month_select">Miesiąc:</label>
                 <select name="month" id="month_select" class="form-control" onchange="this.form.submit()">
@@ -196,7 +196,7 @@ REPORT_HTML = """
     </div>
 
     <hr>
-
+    
     <h3>Szczegółowe wpisy ({{ selected_year }}-{{ '%02d'|format(selected_month) }})</h3>
     <table>
         <thead>
@@ -232,7 +232,7 @@ REPORT_HTML = """
     <script>
         const ctx = document.getElementById('monthlyChart').getContext('2d');
         const chartData = {{ chart_data|tojson }};
-
+        
         new Chart(ctx, {
             type: 'bar',
             data: chartData,
@@ -276,7 +276,6 @@ REPORT_HTML = """
 {% endblock %}
 """
 
-
 # Funkcja do tworzenia plików szablonów
 def create_templates():
     if not os.path.exists(TEMPLATE_DIR):
@@ -294,7 +293,6 @@ def create_templates():
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(content)
     print(f"Utworzono/Zaktualizowano pliki szablonów.")
-
 
 # --- NOWA KONFIGURACJA: Flask + SQLAlchemy ---
 app = Flask(__name__)
@@ -330,7 +328,7 @@ class User(db.Model, UserMixin):
 class Project(db.Model):
     __tablename__ = 'projects'
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(200), nullable=False, unique=True)  # Nazwa musi być unikalna
+    name = db.Column(db.String(200), nullable=False, unique=True) # Nazwa musi być unikalna
 
 
 class TimeEntry(db.Model):
@@ -338,10 +336,10 @@ class TimeEntry(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     project_id = db.Column(db.Integer, db.ForeignKey('projects.id'), nullable=False)
-
+    
     # Przechowujemy jako UTC
     start_time = db.Column(db.DateTime(timezone=True), nullable=False)
-    end_time = db.Column(db.DateTime(timezone=True), nullable=True)
+    end_time = db.Column(db.DateTime(timezone=True), nullable=True) 
     duration_sec = db.Column(db.Integer, nullable=True)
 
     # Relacje - ułatwiają odpytywanie
@@ -374,31 +372,29 @@ def index():
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
 
-
 # ZAKTUALIZOWANA trasa /login (logika JSON, zapytania SQLA)
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard'))
-
+    
     if request.method == 'POST':
         email = request.form.get('email')
         password = request.form.get('password')
-
+        
         # Zapytanie SQLA
         user = User.query.filter_by(email=email).first()
-
+        
         # Użycie metody z modelu User
         if user and user.check_password(password):
             login_user(user)
-            session.clear()  # Wyczyść sesję na wszelki wypadek
+            session.clear() # Wyczyść sesję na wszelki wypadek
             print(f"Użytkownik {user.email} zalogowany.")
             return redirect(url_for('dashboard'))
         else:
             flash('Nieprawidłowy e-mail lub hasło.', 'error')
 
     return render_template('login.html')
-
 
 @app.route('/logout')
 @login_required
@@ -409,19 +405,17 @@ def logout():
     flash('Zostałeś pomyślnie wylogowany.', 'success')
     return redirect(url_for('login'))
 
-
 # ZAKTUALIZOWANA trasa /dashboard
 @app.route('/dashboard')
 @login_required
 def dashboard():
     # Pobierz projekty z bazy danych
     projects_list = Project.query.order_by(Project.name).all()
-
+    
     today_date = datetime.now().strftime('%Y-%m-%d')
-    return render_template('dashboard.html',
-                           projects=projects_list,  # Przekaż obiekty Project
+    return render_template('dashboard.html', 
+                           projects=projects_list, # Przekaż obiekty Project
                            today_date=today_date)
-
 
 # ZAKTUALIZOWANA trasa /add_time_entry
 @app.route('/add_time_entry', methods=['POST'])
@@ -432,13 +426,13 @@ def add_time_entry():
     end_str = request.form.get('end_time')
     existing_project = request.form.get('project_select')
     new_project = request.form.get('project_new', '').strip()
-
+    
     project_name = ""
     if new_project:
         project_name = new_project
     elif existing_project:
         project_name = existing_project
-
+    
     if not project_name:
         flash("Musisz wybrać istniejący projekt lub dodać nowy.", 'error')
         return redirect(url_for('dashboard'))
@@ -450,7 +444,7 @@ def add_time_entry():
         project = Project(name=project_name)
         db.session.add(project)
         # Musimy zrobić flush(), aby uzyskać project.id dla TimeEntry
-        db.session.flush()
+        db.session.flush() 
         print(f"Dodano nowy projekt: {project_name} do bazy danych.")
         flash(f"Dodano nowy projekt do listy: {project_name}", 'success')
     # --- KONIEC NOWEJ LOGIKI ---
@@ -465,7 +459,7 @@ def add_time_entry():
         if end_utc <= start_utc:
             flash("Godzina zakończenia musi być późniejsza niż godzina rozpoczęcia.", 'error')
             return redirect(url_for('dashboard'))
-
+        
         duration = end_utc - start_utc
         duration_sec = int(duration.total_seconds())
 
@@ -477,13 +471,13 @@ def add_time_entry():
     # 2. Stwórz nowy wpis czasu z project.id
     new_entry = TimeEntry(
         user_id=current_user.id,
-        project_id=project.id,  # Użyj ID z obiektu Project
+        project_id=project.id, # Użyj ID z obiektu Project
         start_time=start_utc,
         end_time=end_utc,
         duration_sec=duration_sec
     )
     db.session.add(new_entry)
-    db.session.commit()  # Zapisz wszystko w bazie
+    db.session.commit() # Zapisz wszystko w bazie
     # --- KONIEC NOWEJ LOGIKI ---
 
     print(f"Dodano wpis dla {current_user.email} i zapisano w bazie.")
@@ -499,7 +493,7 @@ def report():
     # Pobierz wszystkich użytkowników z bazy
     all_users = User.query.order_by(User.surname, User.name).all()
     today = datetime.now().date()
-    month_names = ["", "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
+    month_names = ["", "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", 
                    "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"]
 
     # --- 1. Ustalenie wybranego UŻYTKOWNIKA ---
@@ -517,16 +511,16 @@ def report():
     # --- 2. Wczytanie WSZYSTKICH danych użytkownika i budowa dynamicznych filtrów ---
     # Zapytanie do bazy o wszystkie wpisy użytkownika
     all_user_entries = TimeEntry.query.filter_by(user_id=selected_user_id).all()
-
+    
     available_years_set = set()
-    available_months_by_year = {}
-
+    available_months_by_year = {} 
+    
     for entry in all_user_entries:
         # Użyj atrybutu obiektu
         start_local = entry.start_time.replace(tzinfo=timezone.utc).astimezone(tz=None)
         year = start_local.year
         month = start_local.month
-
+        
         available_years_set.add(year)
         if year not in available_months_by_year:
             available_months_by_year[year] = set()
@@ -542,20 +536,20 @@ def report():
         selected_year = int(request.args.get('year', 0))
     except ValueError:
         selected_year = 0
-
+    
     if selected_year not in available_years:
         selected_year = available_years[0]
 
     # --- 4. Ustalenie wybranego MIESIĄCA ---
     months_set_for_year = available_months_by_year.get(selected_year, set())
-
+    
     if not months_set_for_year:
         available_months = [(today.month, month_names[today.month])]
     else:
         available_months = sorted(
             [(m_num, month_names[m_num]) for m_num in months_set_for_year],
             key=lambda x: x[0],
-            reverse=True
+            reverse=True 
         )
 
     try:
@@ -571,34 +565,34 @@ def report():
     try:
         num_days_in_month = calendar.monthrange(selected_year, selected_month)[1]
     except calendar.IllegalMonthError:
-        num_days_in_month = 30
+        num_days_in_month = 30 
 
     first_day_of_month = datetime(selected_year, selected_month, 1).date()
-    date_labels = []
-    date_keys = []
-
+    date_labels = [] 
+    date_keys = []   
+    
     for i in range(num_days_in_month):
         current_day = first_day_of_month + timedelta(days=i)
         date_labels.append(current_day.strftime('%b %d'))
         date_keys.append(current_day.strftime('%Y-%m-%d'))
 
     # --- 6. Filtrowanie danych i agregacja ---
-    user_entries_formatted = []
-    total_month_sec = 0
-    daily_project_summary = {}
-    all_projects_in_month = set()
-
+    user_entries_formatted = [] 
+    total_month_sec = 0         
+    daily_project_summary = {}  
+    all_projects_in_month = set() 
+    
     for entry in all_user_entries:
         start_local = entry.start_time.replace(tzinfo=timezone.utc).astimezone(tz=None)
-
+        
         if start_local.year == selected_year and start_local.month == selected_month:
             # Użyj relacji, aby pobrać nazwę projektu
             project_name = entry.project.name if entry.project else "Nieznany Projekt"
-
+            
             # Logika dla Tabeli
             total_month_sec += entry.duration_sec
             end_local = entry.end_time.replace(tzinfo=timezone.utc).astimezone(tz=None)
-
+            
             formatted_entry = {
                 'project_name': project_name,
                 'date': start_local.strftime('%Y-%m-%d'),
@@ -607,22 +601,22 @@ def report():
                 'duration': format_duration(entry.duration_sec)
             }
             user_entries_formatted.append(formatted_entry)
-
+            
             # Logika dla Wykresu
             local_date_str = start_local.strftime('%Y-%m-%d')
             all_projects_in_month.add(project_name)
-
+            
             if local_date_str not in daily_project_summary:
                 daily_project_summary[local_date_str] = {}
             if project_name not in daily_project_summary[local_date_str]:
                 daily_project_summary[local_date_str][project_name] = 0
-
+                
             daily_project_summary[local_date_str][project_name] += entry.duration_sec
 
     # --- 7. Przygotowanie finalnych danych do przekazania ---
     report_data = {
-        'user_name': report_user.name,  # Użyj obiektu User
-        'user_surname': report_user.surname,  # Użyj obiektu User
+        'user_name': report_user.name, # Użyj obiektu User
+        'user_surname': report_user.surname, # Użyj obiektu User
         'entries': sorted(user_entries_formatted, key=lambda x: (x['date'], x['start']), reverse=True),
         'total_in_month': format_duration(total_month_sec)
     }
@@ -638,21 +632,21 @@ def report():
             project_seconds = day_data.get(project_name, 0)
             project_hours = round(project_seconds / 3600, 2)
             data_list.append(project_hours)
-
+            
         chart_datasets.append({
             'label': project_name,
             'data': data_list,
             'backgroundColor': color
         })
-
+    
     chart_data = {
         'labels': date_labels,
         'datasets': chart_datasets
     }
 
     # --- 8. Renderowanie szablonu ---
-    return render_template('report.html',
-                           report_data=report_data,
+    return render_template('report.html', 
+                           report_data=report_data, 
                            chart_data=chart_data,
                            all_users=all_users,
                            selected_user_id=selected_user_id,
@@ -662,12 +656,10 @@ def report():
                            selected_month=selected_month
                            )
 
-
 # Dodanie filtra Jinja2 do szablonów
 @app.template_filter('format_duration')
 def _jinja_format_duration(seconds):
     return format_duration(seconds)
-
 
 # --- NOWA Funkcja Inicjalizująca Bazę Danych ---
 def init_db_and_seed():
@@ -713,14 +705,14 @@ if __name__ == '__main__':
         create_templates()
         # 2. Utwórz tabele bazy danych i dodaj domyślne dane
         init_db_and_seed()
-
-    print("=" * 50)
+    
+    print("="*50)
     print("Aplikacja Time Tracker jest gotowa.")
     print("ZAKTUALIZOWANO: Aplikacja używa teraz bazy danych SQLite (time_tracker.db).")
     print("Funkcjonalność: Ręczne wpisywanie czasu i dynamiczne raporty.")
     print("Uruchamianie serwera Flask pod adresem: http://127.0.0.1:5000")
-    print("=" * 50)
-
+    print("="*50)
+    
     # 3. Uruchom aplikację
     # (Usuwamy podwójne wywołanie app.run() z pliku SQLA)
     app.run(debug=True)
